@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Food App</title>
+  <link rel="manifest" href="manifest.json">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <h2>Welcome to Food App</h2>
+  <button onclick="location.href='login.html'">Continue</button>
+
+<script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('service-worker.js');
+}
+</script>
+</body>
+</html>
+<h2>Login</h2>
+<input id="user" placeholder="Username">
+<input id="pass" type="password" placeholder="Password">
+<button onclick="login()">Login</button>
+
+<script>
+function login(){
+  let u=document.getElementById('user').value;
+  let p=document.getElementById('pass').value;
+
+  if(u==="Hari" && p==="2008"){
+    location.href="admin.html";
+  } else {
+    location.href="menu.html";
+  }
+}
+</script>
+<h2>Menu</h2>
+<button onclick="add('Burger')">Burger ₹100</button>
+<button onclick="add('Pizza')">Pizza ₹200</button>
+<button onclick="location.href='cart.html'">Go to Cart</button>
+
+<script>
+let cart=[];
+function add(item){
+  cart.push(item);
+  localStorage.setItem("cart",JSON.stringify(cart));
+  alert(item+" added");
+}
+<h2>Checkout</h2>
+<input required placeholder="Name">
+<input required placeholder="Phone">
+<input required placeholder="Email">
+<textarea required placeholder="Address"></textarea>
+<button onclick="getLocation()">Allow Location</button>
+<button onclick="location.href='payment.html'">Proceed to Payment</button>
+
+<script>
+function getLocation(){
+  navigator.geolocation.getCurrentPosition(pos=>{
+    let lat=pos.coords.latitude;
+    let lon=pos.coords.longitude;
+    localStorage.setItem("loc",`https://maps.google.com/?q=${lat},${lon}`);
+    alert("Location saved");
+  });
+}
+</script>
+<h2>Payment</h2>
+<a href="upi://pay">Pay via UPI</a><br><br>
+<a href="https://pay.google.com">Google Pay</a><br><br>
+<a href="https://www.phonepe.com">PhonePe</a><br><br>
+<p>After payment, contact owner</p> 
+<h2>Admin Panel</h2>
+<p>Orders received</p>
+<a onclick="alert(localStorage.getItem('loc'))">View Customer Location</a>{
+  "name": "Food App",
+  "short_name": "Food",
+  "start_url": "index.html",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#000000",
+  "icons": [{
+    "src": "assets/logo.png",
+    "sizes": "192x192",
+    "type": "image/png"
+  }]
+}
+</script>
+<h2>Your Cart</h2>
+<div id="items"></div>
+<button onclick="location.href='checkout.html'">Checkout</button>
+
+<script>
+let cart=JSON.parse(localStorage.getItem("cart"))||[];
+document.getElementById("items").innerText=cart.join(", ");
+</script>
+self.addEventListener("install", e => {
+  e.waitUntil(
+    caches.open("foodapp").then(cache => {
+      return cache.addAll([
+        "index.html",
+        "login.html",
+        "menu.html",
+        "cart.html",
+        "checkout.html",
+        "payment.html"
+      ]);
+    })
+  );
+}); 
+body {
+  font-family: Arial, sans-serif;
+  margin: 0;
+  background: #f5f5f5;
+  text-align: center;
+}
+
+h2 {
+  background: #fc8019;
+  color: white;
+  padding: 15px;
+  margin: 0;
+}
+
+.container {
+  padding: 15px;
+}
+
+button {
+  background: #fc8019;
+  color: white;
+  border: none;
+  padding: 12px 20px;
+  margin: 10px;
+  border-radius: 8px;
+  font-size: 16px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #e56f10;
+}
+
+.card {
+  background: white;
+  padding: 15px;
+  margin: 10px;
+  border-radius: 10px;
+  box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+}
+
+input, textarea {
+  width: 90%;
+  padding: 10px;
+  margin: 8px 0;
+  border-radius: 6px;
+  border: 1px solid #ccc;
+}
